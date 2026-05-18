@@ -1,0 +1,201 @@
+{
+  "info": {
+    "name": "SEHIS API",
+    "description": "Smart Emergency Health Identity System — Flask Backend",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "base_url", "value": "http://127.0.0.1:5000" },
+    { "key": "token",    "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Health Check",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/api/health"
+      }
+    },
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Register",
+          "event": [{ "listen": "test", "script": { "exec": [
+            "var j = pm.response.json();",
+            "if (j.data && j.data.token) pm.collectionVariables.set('token', j.data.token);"
+          ], "type": "text/javascript" }}],
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/api/auth/register",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Test Patient\",\n  \"email\": \"test@sehis.com\",\n  \"password\": \"test123\",\n  \"role\": \"patient\",\n  \"phone\": \"+91 99999 00000\",\n  \"dob\": \"1995-06-15\",\n  \"gender\": \"Male\",\n  \"address\": \"Bhopal, MP\",\n  \"emergency_contact\": {\n    \"contact_name\": \"Jane Doe\",\n    \"phone\": \"+91 88888 11111\",\n    \"relationship\": \"Spouse\"\n  }\n}" }
+          }
+        },
+        {
+          "name": "Login",
+          "event": [{ "listen": "test", "script": { "exec": [
+            "var j = pm.response.json();",
+            "if (j.data && j.data.token) pm.collectionVariables.set('token', j.data.token);"
+          ], "type": "text/javascript" }}],
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/api/auth/login",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"test@sehis.com\",\n  \"password\": \"test123\"\n}" }
+          }
+        },
+        {
+          "name": "Me (current user)",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/auth/me",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Profile",
+      "item": [
+        {
+          "name": "Get Profile",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/profile/",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }]
+          }
+        },
+        {
+          "name": "Update Profile",
+          "request": {
+            "method": "PUT",
+            "url": "{{base_url}}/api/profile/",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type",  "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Updated Name\",\n  \"phone\": \"+91 77777 22222\",\n  \"address\": \"Indore, MP\"\n}" }
+          }
+        },
+        {
+          "name": "Get Emergency Contacts",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/profile/contacts",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }]
+          }
+        },
+        {
+          "name": "Add Emergency Contact",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/api/profile/contacts",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type",  "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"contact_name\": \"Raj Kumar\",\n  \"phone\": \"+91 99900 11122\",\n  \"relationship\": \"Parent\",\n  \"is_primary\": true\n}" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Medical",
+      "item": [
+        {
+          "name": "Get Medical Data",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/medical/",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }]
+          }
+        },
+        {
+          "name": "Update Medical Data",
+          "request": {
+            "method": "PUT",
+            "url": "{{base_url}}/api/medical/",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type",  "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"bloodGroup\": \"B+\",\n  \"height\": \"175\",\n  \"weight\": \"72\",\n  \"allergies\": [\"Penicillin\", \"Pollen\"],\n  \"chronicDiseases\": [\"Mild Asthma\"],\n  \"currentMedications\": [\"Salbutamol Inhaler\"],\n  \"pastSurgeries\": [\"Appendectomy (2018)\"],\n  \"vaccinations\": [\"COVID-19\", \"Hepatitis B\"],\n  \"organDonor\": true,\n  \"smokingStatus\": \"Non-smoker\",\n  \"alcoholUse\": \"Occasional\",\n  \"doctorName\": \"Dr. Meera Joshi\",\n  \"doctorPhone\": \"+91 97654 32109\",\n  \"hospitalName\": \"Apollo Hospital, Bhopal\",\n  \"insuranceProvider\": \"Star Health\",\n  \"policyNumber\": \"SH-2024-0001\"\n}" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Emergency",
+      "item": [
+        {
+          "name": "Access by PIN (no login needed)",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/api/emergency/access",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"health_id\": \"USR-2025-XXXX\",\n  \"pin\": \"1234\"\n}" }
+          }
+        },
+        {
+          "name": "Get Own Emergency Card",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/emergency/card",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }]
+          }
+        },
+        {
+          "name": "Get Notifications",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/emergency/notifications",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }]
+          }
+        },
+        {
+          "name": "Mark All Notifications Read",
+          "request": {
+            "method": "PUT",
+            "url": "{{base_url}}/api/emergency/notifications/read-all",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Admin (admin role only)",
+      "item": [
+        {
+          "name": "List All Users",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{base_url}}/api/admin/users?role=patient&page=1&per_page=10", "query": [
+              { "key": "role",     "value": "patient" },
+              { "key": "search",   "value": "" },
+              { "key": "page",     "value": "1" },
+              { "key": "per_page", "value": "10" }
+            ]},
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }]
+          }
+        },
+        {
+          "name": "System Stats",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/admin/stats",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }]
+          }
+        },
+        {
+          "name": "Access Logs",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/admin/logs",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }]
+          }
+        }
+      ]
+    }
+  ]
+}
